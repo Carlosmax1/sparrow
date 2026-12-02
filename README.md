@@ -1,8 +1,7 @@
 # Sparrow
 
 Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
-**FFmpeg**, com fila de downloads, histórico persistente, notificações e uma
-interface inspirada no protótipo **Clipdown**.
+**FFmpeg**.
 
 > Repositório: [github.com/Carlosmax1/sparrow](https://github.com/Carlosmax1/sparrow)
 
@@ -58,10 +57,6 @@ O aplicativo foi construído com **Wails 3** (Go + WebView) e **React**. Toda a
 execução acontece localmente: o banco de dados é SQLite, os arquivos são salvos
 na pasta escolhida pelo usuário e os downloads são feitos pelo `yt-dlp`.
 
-A interface foi baseada no protótipo **Clipdown**. A pasta local
-`frontend/prototipo` é usada apenas como referência visual, não é necessária
-para compilar o projeto e não é versionada.
-
 ## Funcionalidades
 
 - Análise real de URLs com `yt-dlp`.
@@ -91,12 +86,12 @@ A interface destaca os formatos mais usados:
 
 ### Todos os formatos
 
-| Tipo | Formatos | Observação |
-| --- | --- | --- |
-| Vídeo | MP4, MKV, WEBM | Merge e/ou conversão com FFmpeg |
-| Áudio | MP3, M4A | Bitrate selecionável |
-| Áudio | OPUS, OGG | Qualidade/bitrate selecionável |
-| Áudio sem perdas | FLAC, WAV | Sem seletor de bitrate |
+| Tipo             | Formatos       | Observação                      |
+| ---------------- | -------------- | ------------------------------- |
+| Vídeo            | MP4, MKV, WEBM | Merge e/ou conversão com FFmpeg |
+| Áudio            | MP3, M4A       | Bitrate selecionável            |
+| Áudio            | OPUS, OGG      | Qualidade/bitrate selecionável  |
+| Áudio sem perdas | FLAC, WAV      | Sem seletor de bitrate          |
 
 ### Qualidades
 
@@ -152,19 +147,19 @@ pós-processamento é executado novamente.
 
 ## Tecnologias
 
-| Tecnologia | Uso |
-| --- | --- |
-| [Wails 3](https://v3.wails.io/) | Framework desktop, serviços Go e notificações |
-| [Go 1.26+](https://go.dev/) | Backend, fila, banco e execução de processos |
-| [React 18](https://react.dev/) | Interface |
-| [TypeScript 5](https://www.typescriptlang.org/) | Tipagem do frontend |
-| [Vite 8](https://vite.dev/) | Build e dev server do frontend |
-| [Tailwind CSS 4](https://tailwindcss.com/) | Estilos |
-| [Base UI](https://base-ui.com/) + [shadcn](https://ui.shadcn.com/) | Componentes de UI |
-| [Lucide](https://lucide.dev/) | Ícones |
-| [SQLite](https://sqlite.org/) | Banco local com `modernc.org/sqlite` |
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Download e análise de mídia |
-| [FFmpeg](https://ffmpeg.org/) | Conversão, merge e verificação |
+| Tecnologia                                                         | Uso                                           |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| [Wails 3](https://v3.wails.io/)                                    | Framework desktop, serviços Go e notificações |
+| [Go 1.26+](https://go.dev/)                                        | Backend, fila, banco e execução de processos  |
+| [React 18](https://react.dev/)                                     | Interface                                     |
+| [TypeScript 5](https://www.typescriptlang.org/)                    | Tipagem do frontend                           |
+| [Vite 8](https://vite.dev/)                                        | Build e dev server do frontend                |
+| [Tailwind CSS 4](https://tailwindcss.com/)                         | Estilos                                       |
+| [Base UI](https://base-ui.com/) + [shadcn](https://ui.shadcn.com/) | Componentes de UI                             |
+| [Lucide](https://lucide.dev/)                                      | Ícones                                        |
+| [SQLite](https://sqlite.org/)                                      | Banco local com `modernc.org/sqlite`          |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp)                         | Download e análise de mídia                   |
+| [FFmpeg](https://ffmpeg.org/)                                      | Conversão, merge e verificação                |
 
 ## Estrutura do projeto
 
@@ -379,11 +374,11 @@ wails3 build
 
 Saídas esperadas:
 
-| Plataforma | Saída |
-| --- | --- |
-| Linux | `bin/sparrow` |
-| Windows | `bin/sparrow.exe` |
-| macOS | `bin/sparrow` e, no empacotamento, `bin/sparrow.app` |
+| Plataforma | Saída                                                |
+| ---------- | ---------------------------------------------------- |
+| Linux      | `bin/sparrow`                                        |
+| Windows    | `bin/sparrow.exe`                                    |
+| macOS      | `bin/sparrow` e, no empacotamento, `bin/sparrow.app` |
 
 O build do Wails compila o frontend, gera os bindings, aplica os assets e
 embute o resultado no executável.
@@ -583,11 +578,11 @@ binário, ou ajuste o empacotamento para copiá-las.
 
 O SQLite é criado automaticamente na primeira execução:
 
-| Sistema | Caminho |
-| --- | --- |
-| Windows | `%APPDATA%\sparrow\sparrow.db` |
-| Linux | `~/.config/sparrow/sparrow.db` |
-| macOS | `~/Library/Application Support/sparrow/sparrow.db` |
+| Sistema | Caminho                                            |
+| ------- | -------------------------------------------------- |
+| Windows | `%APPDATA%\sparrow\sparrow.db`                     |
+| Linux   | `~/.config/sparrow/sparrow.db`                     |
+| macOS   | `~/Library/Application Support/sparrow/sparrow.db` |
 
 Tabelas:
 
@@ -825,7 +820,6 @@ Os binários de terceiros mantêm suas próprias licenças:
   [Tailwind CSS](https://tailwindcss.com/).
 - [Base UI](https://base-ui.com/), [shadcn](https://ui.shadcn.com/) e
   [Lucide](https://lucide.dev/) pelos componentes e ícones.
-- Protótipo **Clipdown**/Figma Make pela inspiração visual.
 
 ## Aviso legal
 
