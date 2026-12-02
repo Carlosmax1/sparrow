@@ -4,13 +4,16 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 **FFmpeg**, com fila de downloads, histórico persistente, notificações e uma
 interface inspirada no protótipo **Clipdown**.
 
+> Repositório: [github.com/Carlosmax1/sparrow](https://github.com/Carlosmax1/sparrow)
+
+[![GitHub](https://img.shields.io/badge/GitHub-Carlosmax1%2Fsparrow-181717?logo=github)](https://github.com/Carlosmax1/sparrow)
 ![Wails](https://img.shields.io/badge/Wails-v3.0.0-DF0000)
 ![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 > **Status:** desenvolvimento ativo. O fluxo principal de análise, download,
 > conversão, fila, retomada, histórico e notificações está implementado.
@@ -30,6 +33,7 @@ interface inspirada no protótipo **Clipdown**.
 - [Binários standalone](#binários-standalone)
 - [Desenvolvimento](#desenvolvimento)
 - [Build e empacotamento](#build-e-empacotamento)
+- [Instaladores](#instaladores)
 - [Distribuição portátil](#distribuição-portátil)
 - [Banco de dados](#banco-de-dados)
 - [Utilização](#utilização)
@@ -190,8 +194,14 @@ sparrow/
 │   └── dist/                  # build do frontend
 ├── build/                     # configurações de empacotamento por plataforma
 ├── bin/                       # executáveis gerados e ferramentas externas
+├── installer/
+│   └── linux/                 # instalador e desinstalador do Linux
+├── scripts/
+│   └── build-installers.sh    # build dos instaladores Linux/Windows
 ├── Taskfile.yml
 ├── go.mod
+├── go.sum
+├── LICENSE
 └── README.md
 ```
 
@@ -252,7 +262,7 @@ wails3 setup
 ### 2. Clone o repositório
 
 ```bash
-git clone <url-do-repositorio> sparrow
+git clone https://github.com/Carlosmax1/sparrow.git
 cd sparrow
 ```
 
@@ -406,11 +416,127 @@ wails3 task setup:docker
 
 Consulte os Taskfiles em `build/` para os parâmetros de arquitetura e formato.
 
+## Instaladores
+
+Além dos pacotes portáteis, o projeto pode gerar instaladores para Windows e
+Linux:
+
+```text
+release/
+├── sparrow-windows-amd64-setup.exe
+└── sparrow-linux-amd64-setup.run
+```
+
+### Windows
+
+Execute o `.exe` e siga o assistente. A instalação do Sparrow é por usuário:
+
+```text
+%LOCALAPPDATA%\Programs\Sparrow
+```
+
+O instalador inclui:
+
+- `sparrow.exe`
+- `yt-dlp.exe`
+- `ffmpeg.exe` e `ffprobe.exe`
+- `LICENSE` e `README.md`
+- WebView2 bootstrapper, executado automaticamente se o runtime estiver ausente
+
+A instalação do app não exige administrador. O instalador oficial do WebView2
+pode solicitar elevação se o runtime ainda não estiver presente.
+
+São criados atalhos na área de trabalho e no menu Iniciar. O desinstalador fica
+em:
+
+```text
+%LOCALAPPDATA%\Programs\Sparrow\uninstall.exe
+```
+
+> O instalador não é assinado digitalmente; o Windows pode exibir aviso do
+> SmartScreen. A instalação do WebView2 pode exigir internet se o runtime ainda
+> não estiver presente.
+
+### Linux
+
+O instalador Linux é um único arquivo autoextraível. Execute como usuário
+normal; ele usará `sudo` apenas para instalar dependências ausentes:
+
+```bash
+chmod +x sparrow-linux-amd64-setup.run
+./sparrow-linux-amd64-setup.run
+```
+
+Ele instala por usuário em:
+
+```text
+~/.local/opt/sparrow
+```
+
+E cria:
+
+- symlink em `~/.local/bin/sparrow`;
+- entrada em `~/.local/share/applications/sparrow.desktop`;
+- ícone em `~/.local/share/icons/hicolor/256x256/apps/sparrow.png`;
+- atalho na área de trabalho do usuário;
+- desinstalador em `~/.local/opt/sparrow/uninstall.sh`.
+
+Se faltarem bibliotecas do sistema, o instalador tenta instalar
+automaticamente via `apt`, `dnf`, `pacman` ou `zypper`:
+
+- GTK4;
+- WebKitGTK 6.0;
+- `xdg-utils` e `xdg-user-dirs`.
+
+Essa etapa pode solicitar `sudo` e acesso à internet. Se as bibliotecas e o
+`xdg-utils` já estiverem instalados, nenhuma senha é solicitada.
+
+Para desinstalar:
+
+```bash
+~/.local/opt/sparrow/uninstall.sh
+```
+
+Para remover também configurações, banco de dados e cache:
+
+```bash
+~/.local/opt/sparrow/uninstall.sh --purge
+```
+
+Os arquivos baixados em `~/Downloads/Sparrow` não são apagados pelo
+desinstalador.
+
+### Gerar os instaladores
+
+Em Linux, com `wails3`, `python3` e NSIS (`makensis`) disponíveis:
+
+```bash
+./scripts/build-installers.sh
+```
+
+O script gera os builds Linux/Windows, monta os pacotes portáteis, cria o `.run`
+do Linux, compila o instalador NSIS do Windows e atualiza o `SHA256SUMS`.
+
+Se o `makensis` estiver em um caminho alternativo:
+
+```bash
+MAKENSIS=/caminho/para/makensis ./scripts/build-installers.sh
+```
+
+No Windows, o instalador NSIS também pode ser gerado com:
+
+```powershell
+wails3 package INSTALL_SCOPE=user
+```
+
+> As ferramentas `yt-dlp`, `ffmpeg` e `ffprobe` são incluídas nos instaladores.
+> As dependências de sistema do Linux são instaladas pelo gerenciador de pacotes
+> da distribuição.
+
 ## Distribuição portátil
 
-Os instaladores gerados pelo Wails não copiam automaticamente as ferramentas
-externas. Para distribuir uma versão portátil, mantenha a seguinte estrutura
-junto do executável:
+Para distribuir uma versão portátil sem usar os instaladores da seção anterior,
+mantenha a seguinte estrutura junto do executável:
 
 ### Linux
 
@@ -682,6 +808,8 @@ são gerados ou baixados localmente.
 ## Licença
 
 Distribuído sob a licença **MIT**. Consulte o arquivo [LICENSE](LICENSE).
+
+© 2026 Carlos Máximo.
 
 Os binários de terceiros mantêm suas próprias licenças:
 
