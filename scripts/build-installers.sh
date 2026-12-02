@@ -27,6 +27,11 @@ wails3 build
 echo "==> Build Windows (cross-compile, CGO desabilitado)"
 CGO_ENABLED=0 wails3 build GOOS=windows
 
+echo "==> Verificando ferramentas externas"
+TOOLS_DIR="${TOOLS_DIR:-$ROOT/bin}"
+export BIN_DIR="$TOOLS_DIR"
+"$ROOT/scripts/fetch-tools.sh"
+
 echo "==> Preparando pacotes"
 rm -rf "$ROOT/release"
 mkdir -p \
@@ -40,9 +45,9 @@ cp "$ROOT/bin/sparrow" "$ROOT/release/sparrow-linux-amd64/"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/build/appicon.png" "$ROOT/release/sparrow-linux-amd64/"
 mv "$ROOT/release/sparrow-linux-amd64/appicon.png" "$ROOT/release/sparrow-linux-amd64/sparrow.png"
 cp "$ROOT/installer/linux/install.sh" "$ROOT/installer/linux/uninstall.sh" "$ROOT/release/sparrow-linux-amd64/"
-cp "$ROOT/bin/yt-dlp/linux/yt-dlp" "$ROOT/release/sparrow-linux-amd64/yt-dlp/linux/"
-cp "$ROOT/bin/ffmpeg/linux/bin/ffmpeg" "$ROOT/bin/ffmpeg/linux/bin/ffprobe" "$ROOT/release/sparrow-linux-amd64/ffmpeg/linux/bin/"
-cp "$ROOT/bin/ffmpeg/linux/LICENSE.txt" "$ROOT/release/sparrow-linux-amd64/ffmpeg/linux/"
+cp "$TOOLS_DIR/yt-dlp/linux/yt-dlp" "$ROOT/release/sparrow-linux-amd64/yt-dlp/linux/"
+cp "$TOOLS_DIR/ffmpeg/linux/bin/ffmpeg" "$TOOLS_DIR/ffmpeg/linux/bin/ffprobe" "$ROOT/release/sparrow-linux-amd64/ffmpeg/linux/bin/"
+cp "$TOOLS_DIR/ffmpeg/linux/LICENSE.txt" "$ROOT/release/sparrow-linux-amd64/ffmpeg/linux/"
 chmod +x \
   "$ROOT/release/sparrow-linux-amd64/sparrow" \
   "$ROOT/release/sparrow-linux-amd64/install.sh" \
@@ -54,9 +59,9 @@ chmod +x \
 # Windows payload (portable)
 cp "$ROOT/bin/sparrow.exe" "$ROOT/release/sparrow-windows-amd64/"
 cp "$ROOT/README.md" "$ROOT/LICENSE" "$ROOT/release/sparrow-windows-amd64/"
-cp "$ROOT/bin/yt-dlp/windows/yt-dlp.exe" "$ROOT/release/sparrow-windows-amd64/yt-dlp/windows/"
-cp "$ROOT/bin/ffmpeg/windows/bin/ffmpeg.exe" "$ROOT/bin/ffmpeg/windows/bin/ffprobe.exe" "$ROOT/release/sparrow-windows-amd64/ffmpeg/windows/bin/"
-cp "$ROOT/bin/ffmpeg/windows/LICENSE.txt" "$ROOT/release/sparrow-windows-amd64/ffmpeg/windows/"
+cp "$TOOLS_DIR/yt-dlp/windows/yt-dlp.exe" "$ROOT/release/sparrow-windows-amd64/yt-dlp/windows/"
+cp "$TOOLS_DIR/ffmpeg/windows/bin/ffmpeg.exe" "$TOOLS_DIR/ffmpeg/windows/bin/ffprobe.exe" "$ROOT/release/sparrow-windows-amd64/ffmpeg/windows/bin/"
+cp "$TOOLS_DIR/ffmpeg/windows/LICENSE.txt" "$ROOT/release/sparrow-windows-amd64/ffmpeg/windows/"
 
 echo "==> Criando arquivos portáteis"
 tar -czf "$ROOT/release/sparrow-linux-amd64.tar.gz" -C "$ROOT/release" sparrow-linux-amd64

@@ -6,6 +6,9 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 > Repositório: [github.com/Carlosmax1/sparrow](https://github.com/Carlosmax1/sparrow)
 
 [![GitHub](https://img.shields.io/badge/GitHub-Carlosmax1%2Fsparrow-181717?logo=github)](https://github.com/Carlosmax1/sparrow)
+![Version](https://img.shields.io/badge/version-0.0.1-blue)
+![Pipeline](https://img.shields.io/badge/pipeline-webhook-2ea44f)
+[![Release](https://img.shields.io/github/v/release/Carlosmax1/sparrow?display_name=tag&sort=semver)](https://github.com/Carlosmax1/sparrow/releases)
 ![Wails](https://img.shields.io/badge/Wails-v3.0.0-DF0000)
 ![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
@@ -14,10 +17,16 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status:** desenvolvimento ativo. O fluxo principal de análise, download,
-> conversão, fila, retomada, histórico e notificações está implementado.
-> A validação de runtime foi feita principalmente em Linux; o código também
-> inclui caminhos e encerramento de processos para Windows e macOS.
+> **Versão atual:** `0.0.1`.
+>
+> A primeira release (`0.0.1`) é publicada manualmente. A partir da próxima
+> versão, o build e a publicação são feitos pela pipeline externa acionada por
+> webhook.
+>
+> O fluxo principal de análise, download, conversão, fila, retomada, histórico
+> e notificações está implementado. A validação de runtime foi feita
+> principalmente em Linux; o código também inclui caminhos e encerramento de
+> processos para Windows e macOS.
 
 ## Sumário
 
@@ -33,6 +42,7 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 - [Desenvolvimento](#desenvolvimento)
 - [Build e empacotamento](#build-e-empacotamento)
 - [Instaladores](#instaladores)
+- [Pipeline externa (webhook)](#pipeline-externa-webhook)
 - [Distribuição portátil](#distribuição-portátil)
 - [Banco de dados](#banco-de-dados)
 - [Utilização](#utilização)
@@ -192,13 +202,22 @@ sparrow/
 ├── installer/
 │   └── linux/                 # instalador e desinstalador do Linux
 ├── scripts/
-│   └── build-installers.sh    # build dos instaladores Linux/Windows
+│   ├── build-installers.sh    # build dos instaladores Linux/Windows
+│   ├── fetch-tools.sh         # baixa yt-dlp/FFmpeg para a pipeline
+│   ├── pipeline-ci.sh         # testes e builds de PR/master
+│   ├── pipeline-release.sh    # valida a tag, gera instaladores e publica
+│   ├── publish-release.py     # cria/atualiza a GitHub Release e envia assets
+│   └── set-version.sh         # sincroniza a versão em todos os metadados
 ├── Taskfile.yml
 ├── go.mod
 ├── go.sum
 ├── LICENSE
 └── README.md
 ```
+
+> O receptor do webhook é uma aplicação separada, fora deste repositório, em
+> `../sparrow-webhook` (Docker). O repositório do app contém apenas os scripts
+> de build/release executados por ele.
 
 A interface usa os componentes existentes em `frontend/src/components/ui`,
 evitando a criação de componentes visuais paralelos.
@@ -527,6 +546,189 @@ wails3 package INSTALL_SCOPE=user
 > As ferramentas `yt-dlp`, `ffmpeg` e `ffprobe` são incluídas nos instaladores.
 > As dependências de sistema do Linux são instaladas pelo gerenciador de pacotes
 > da distribuição.
+
+## Pipeline externa (webhook)
+
+A `master` é a branch estável. O CI/CD é feito por um receptor próprio, em
+Docker, que recebe os webhooks do GitHub e executa os scripts deste repositório.
+
+```text
+feature branch → pull request → webhook → pipeline-ci
+merge na master → webhook → pipeline-ci
+tag v* → webhook → pipeline-release → GitHub Release
+```
+
+O receptor fica em uma pasta separada do projeto principal:
+
+```text
+/home/cmaximo/app/sparrow/
+├── sparrow/           # este repositório (app + scripts)
+└── sparrow-webhook/   # receptor Docker, fora do repositório do app
+```
+
+O `sparrow-webhook` valida a assinatura HMAC, enfileira um job por vez, faz
+checkout limpo do commit/tag e executa:
+
+| Evento | Condição | Script | Resultado |
+| --- | --- | --- | --- |
+| `pull_request` | aberto/sincronizado/reaberto, base `master` | `scripts/pipeline-ci.sh` | testes + builds Linux/Windows |
+| `push` | `refs/heads/master` | `scripts/pipeline-ci.sh` | testes + builds Linux/Windows |
+| `push` | tag `v*` | `scripts/pipeline-release.sh` | instaladores + GitHub Release |
+| `ping` | qualquer | — | valida a entrega |
+
+Pull requests de forks são ignorados por padrão (`PIPELINE_ALLOW_FORKS=false`),
+porque o runner tem acesso ao token do GitHub. O status publicado no commit é
+`sparrow/pipeline`.
+
+### Subindo o receptor
+
+O receptor e o Dockerfile estão em `../sparrow-webhook`:
+
+```bash
+cd /home/cmaximo/app/sparrow/sparrow-webhook
+cp .env.example .env
+# edite .env: PIPELINE_WEBHOOK_SECRET e GH_TOKEN
+docker compose up -d --build
+docker compose logs -f
+```
+
+O container inclui Go 1.26, Node.js 22, Wails 3.0.0, GTK4/WebKitGTK 6.0,
+NSIS, Python 3, git, curl e xz-utils. O primeiro job clona o repositório em um
+volume próprio; o cache de Go, npm e ferramentas fica em outro volume.
+
+O serviço escuta em `127.0.0.1:8081`. Publique-o por HTTPS com um proxy reverso
+(Caddy, nginx ou equivalente). O guia completo está em
+`../sparrow-webhook/README.md`.
+
+### Configurações no GitHub
+
+1. **Settings → General → Default branch**
+   - Defina `master` como branch padrão.
+
+2. **Settings → Webhooks → Add webhook**
+   - **Payload URL:** `https://seu-host/webhook/github`
+   - **Content type:** `application/json`
+   - **Secret:** o mesmo valor de `PIPELINE_WEBHOOK_SECRET`
+   - **SSL verification:** habilitado
+   - **Events:** `Pushes`, `Pull requests` e `Ping`
+   - O evento `Ping` deve retornar HTTP 200.
+
+3. **Settings → Branches → Branch protection rules**
+   - Crie uma regra para `master`.
+   - Ative **Require a pull request before merging**.
+   - Ative **Require status checks to pass before merging** e selecione
+     `sparrow/pipeline`.
+   - Opcionalmente, exija a branch atualizada antes do merge.
+
+### Token do GitHub
+
+O `GH_TOKEN` usado pelo receptor precisa de:
+
+- **Contents: Read and write** — clonar e publicar releases.
+- **Commit statuses: Read and write** — publicar o status `sparrow/pipeline`.
+- **Metadata: Read** — automático.
+
+Para um classic PAT, o escopo `repo` cobre os dois. O token fica somente no
+`.env` do receptor (ou no gerenciador de secrets do servidor), nunca no
+repositório.
+
+### Release 0.0.1 (manual)
+
+A primeira release é manual e deve ser publicada **antes** de ativar o webhook
+no GitHub. Assim o push da tag `v0.0.1` não dispara a pipeline.
+
+A versão do aplicativo deve estar como `0.0.1` em `build/config.yml`. A tag
+precisa corresponder exatamente a essa versão (`v0.0.1`).
+
+Depois de revisar e enviar a `master`:
+
+```bash
+git switch master
+git add .
+git commit -m "chore(release): v0.0.1"
+git pull --rebase origin master
+git push origin master
+
+git tag -a v0.0.1 -m "Sparrow v0.0.1"
+git push origin v0.0.1
+```
+
+Gere os instaladores e publique a release manualmente:
+
+```bash
+go test ./internal/...
+./scripts/build-installers.sh
+
+GH_TOKEN='github_pat_...' \
+GITHUB_REPOSITORY='Carlosmax1/sparrow' \
+PIPELINE_TAG='v0.0.1' \
+python3 scripts/publish-release.py
+```
+
+O script cria a release `Sparrow v0.0.1` e envia:
+
+- `sparrow-linux-amd64-setup.run`
+- `sparrow-windows-amd64-setup.exe`
+- `sparrow-linux-amd64.tar.gz`
+- `sparrow-windows-amd64.zip`
+- `SHA256SUMS`
+
+Se preferir a interface do GitHub, em **Releases → Draft a new release**
+escolha a tag `v0.0.1`, use o título `Sparrow v0.0.1` e anexe os cinco arquivos
+de `release/`.
+
+Depois de publicar a `0.0.1`, configure o webhook no GitHub e suba o receptor
+para as próximas versões.
+
+### Próximas releases (webhook)
+
+Atualize a versão em todos os metadados, faça commit, crie a tag e envie:
+
+```bash
+./scripts/set-version.sh 0.0.2
+git add .
+git commit -m "chore(release): v0.0.2"
+git pull --rebase origin master
+git push origin master
+
+git tag -a v0.0.2 -m "Sparrow v0.0.2"
+git push origin v0.0.2
+```
+
+O push da tag dispara o webhook, que:
+
+1. faz checkout da tag;
+2. valida `v0.0.2` contra `build/config.yml` e os metadados;
+3. roda os testes;
+4. baixa `yt-dlp` e FFmpeg;
+5. gera os instaladores;
+6. cria ou atualiza a GitHub Release e envia os assets.
+
+### Scripts da pipeline
+
+| Script | Uso |
+| --- | --- |
+| `scripts/pipeline-ci.sh` | testes Go e builds Linux/Windows |
+| `scripts/pipeline-release.sh` | validação da tag, testes, instaladores e publicação |
+| `scripts/publish-release.py` | cria/atualiza a release e envia assets via API |
+| `scripts/set-version.sh` | sincroniza a versão em build, frontend e README |
+| `scripts/build-installers.sh` | gera os pacotes e instaladores |
+| `scripts/fetch-tools.sh` | baixa yt-dlp/FFmpeg para os pacotes |
+
+Para testar sem executar build/release, use `PIPELINE_DRY_RUN=true`. O webhook
+também aceita esse modo para validar a entrega sem rodar a pipeline.
+
+### Solução de problemas da pipeline
+
+- **Webhook retorna 401:** segredo diferente entre GitHub e
+  `PIPELINE_WEBHOOK_SECRET`, ou proxy alterando o corpo.
+- **Webhook retorna 503:** fila cheia; aguarde ou aumente
+  `PIPELINE_QUEUE_SIZE`.
+- **Status não aparece no PR:** confira `GH_TOKEN` e a permissão
+  **Commit statuses: Read and write**.
+- **Release falha na validação da versão:** rode
+  `./scripts/set-version.sh <versão>` e faça commit antes de criar a tag.
+- **Instalador Windows não gerado:** confira `makensis` no host/container.
 
 ## Distribuição portátil
 
