@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Sparrow
+Comment=Gerenciador de downloads de vídeos
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/sparrow %u
+Terminal=false
+Type=Application
+Icon=sparrow
+Categories=Utility;
+StartupWMClass=sparrow
+
+ 

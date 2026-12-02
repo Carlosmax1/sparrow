@@ -1,0 +1,25 @@
+.task
+release/
+bin/*
+!bin/yt-dlp/
+!bin/ffmpeg/
+bin/yt-dlp/*
+bin/ffmpeg/*
+!bin/yt-dlp/README.md
+!bin/ffmpeg/README.md
+!bin/ffmpeg/linux/
+!bin/ffmpeg/windows/
+bin/ffmpeg/linux/*
+bin/ffmpeg/windows/*
+!bin/ffmpeg/linux/LICENSE.txt
+!bin/ffmpeg/windows/LICENSE.txt
+frontend/dist
+frontend/node_modules
+frontend/prototipo
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# Mobile generated (per-machine; overlays hold absolute paths)
+build/ios/xcode/overlay.json
+build/ios/xcode/gen/
+build/android/overlay.json
+build/android/gen/
