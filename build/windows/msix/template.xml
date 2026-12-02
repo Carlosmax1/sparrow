@@ -17,7 +17,7 @@
         PackageDisplayName="Sparrow"
         PublisherName="CN=Sparrow"
         PublisherDisplayName="Sparrow"
-        Version="0.1.0.0"
+        Version="0.0.1.0"
         PackageDescription="A sparrow application">
         <Capabilities>
             <Capability Name="runFullTrust" />

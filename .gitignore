@@ -16,6 +16,8 @@ bin/ffmpeg/windows/*
 frontend/dist
 frontend/node_modules
 frontend/prototipo
+__pycache__/
+*.pyc
 build/linux/appimage/build
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 # Mobile generated (per-machine; overlays hold absolute paths)
