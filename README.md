@@ -163,6 +163,7 @@ pós-processamento é executado novamente.
 | [Go 1.26+](https://go.dev/)                                        | Backend, fila, banco e execução de processos  |
 | [React 18](https://react.dev/)                                     | Interface                                     |
 | [React Router 7](https://reactrouter.com/)                          | Rotas das abas e navegação                    |
+| [Motion](https://motion.dev/)                                       | Animações da fila e transições de tela        |
 | [TypeScript 5](https://www.typescriptlang.org/)                    | Tipagem do frontend                           |
 | [Vite 8](https://vite.dev/)                                        | Build e dev server do frontend                |
 | [Tailwind CSS 4](https://tailwindcss.com/)                         | Estilos                                       |

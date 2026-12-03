@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   CircleHelpIcon,
   DownloadIcon,
@@ -28,6 +29,7 @@ const navItems = [
 export function RootLayout() {
   const { ready, backendOnline, queueCount } = useApp();
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
 
   const activeItem = navItems.find((item) =>
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to),
@@ -63,16 +65,22 @@ export function RootLayout() {
                       active && 'bg-white/[.09] font-medium text-white hover:bg-white/[.09] hover:text-white',
                     )}
                   >
-                    <item.icon className={cn('size-[18px]', active && 'text-[#ff5a45]')} />
+                    <span data-queue-target={item.to === '/queue' ? '' : undefined} className="inline-flex shrink-0">
+                      <item.icon className={cn('size-[18px]', active && 'text-[#ff5a45]')} />
+                    </span>
                     {item.label}
                     <span className="ml-auto flex items-center gap-2">
                       {showQueueBadge && (
-                        <span
+                        <motion.span
+                          key={queueCount}
+                          initial={false}
+                          animate={reduceMotion ? undefined : { scale: [1, 1.2, 1] }}
+                          transition={reduceMotion ? undefined : { delay: 0.5, duration: 0.35, times: [0, 0.5, 1] }}
                           className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff5a45] px-1.5 text-[9px] font-semibold leading-none text-white"
                           aria-label={`${queueCount} itens na fila`}
                         >
                           {queueCount > 99 ? '99+' : queueCount}
-                        </span>
+                        </motion.span>
                       )}
                       {active && !showQueueBadge && <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a45]" />}
                     </span>
@@ -138,11 +146,19 @@ export function RootLayout() {
                           active && 'bg-[#f0f1f4] text-[#20232b]',
                         )}
                       >
-                        <item.icon />
+                        <span data-queue-target={item.to === '/queue' ? '' : undefined} className="inline-flex">
+                          <item.icon />
+                        </span>
                         {showQueueBadge && (
-                          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5a45] px-1 text-[8px] font-semibold leading-none text-white">
+                          <motion.span
+                            key={queueCount}
+                            initial={false}
+                            animate={reduceMotion ? undefined : { scale: [1, 1.25, 1] }}
+                            transition={reduceMotion ? undefined : { delay: 0.5, duration: 0.3, times: [0, 0.5, 1] }}
+                            className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5a45] px-1 text-[8px] font-semibold leading-none text-white"
+                          >
                             {queueCount > 99 ? '99+' : queueCount}
-                          </span>
+                          </motion.span>
                         )}
                       </NavLink>
                     );
@@ -163,7 +179,17 @@ export function RootLayout() {
 
             <div className="flex-1 overflow-auto">
               <div className="mx-auto max-w-[1040px] px-5 py-8 sm:px-8 lg:px-12 lg:py-11">
-                <Outlet />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={location.pathname}
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+                    exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
+                    transition={reduceMotion ? undefined : { duration: 0.18, ease: 'easeOut' }}
+                  >
+                    <Outlet />
+                  </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           </div>

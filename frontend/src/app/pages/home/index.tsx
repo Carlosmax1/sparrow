@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   CheckIcon,
   ClockIcon,
@@ -23,6 +25,8 @@ import { cn } from '@/lib/utils';
 
 export function HomePage() {
   const { settings, backendOnline, ready } = useApp();
+  const downloadButtonRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const {
     url,
     setUrl,
@@ -291,9 +295,13 @@ export function HomePage() {
               </div>
             )}
 
-            <div className="mt-4 rounded-xl bg-[#f0f1f4] p-1">
+            <motion.div
+              ref={downloadButtonRef}
+              whileTap={reduceMotion ? undefined : { scale: 0.99 }}
+              className="mt-4 rounded-xl bg-[#f0f1f4] p-1"
+            >
               <Button
-                onClick={() => void download()}
+                onClick={() => void download(downloadButtonRef.current?.getBoundingClientRect() ?? null)}
                 disabled={downloading || !backendOnline || !selectedFormat}
                 className="h-[52px] w-full rounded-[10px] bg-[#191c24] text-xs font-semibold text-white shadow-[0_10px_20px_rgba(21,23,30,.15)] transition hover:bg-[#2a2d37] disabled:bg-[#30333c]"
               >
@@ -309,7 +317,7 @@ export function HomePage() {
                   </>
                 )}
               </Button>
-            </div>
+            </motion.div>
             <div className="mt-3 flex items-center justify-center gap-2 px-2 text-[9px] text-[#9b9ea7]">
               <FolderIcon className="size-[13px] shrink-0" />
               <span className="truncate">O arquivo será salvo em {settings.downloadDir}</span>

@@ -4,6 +4,7 @@ import { AppService } from '@bindings/sparrow/internal/service';
 import type { DownloadRequest, FormatOption, MediaInfo, QualityOption } from '@bindings/sparrow/internal/service';
 
 import { useApp } from '@/app/providers/app-provider';
+import { useQueueFlight } from '@/app/providers/queue-flight-provider';
 import { errorMessage } from '@/lib/download';
 import { notify } from '@/lib/toast';
 
@@ -28,13 +29,14 @@ type DownloadContextValue = {
   pasteUrl: () => Promise<void>;
   selectFormat: (id: string) => void;
   setQuality: (value: string) => void;
-  download: () => Promise<void>;
+  download: (sourceRect?: DOMRect | null) => Promise<void>;
 };
 
 const DownloadContext = createContext<DownloadContextValue | null>(null);
 
 export function DownloadProvider({ children }: { children: ReactNode }) {
   const { formats, backendOnline, queueDownload } = useApp();
+  const { flyToQueue } = useQueueFlight();
 
   const [url, setUrlState] = useState('');
   const [media, setMedia] = useState<MediaInfo | null>(null);
@@ -122,7 +124,7 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
       : `Baixar ${selectedFormat.label} em ${selectedQualityLabel}`
     : 'Baixar';
 
-  const download = async () => {
+  const download = async (sourceRect?: DOMRect | null) => {
     if (!media || !selectedFormat || !backendOnline) return;
 
     const chosenQuality = selectedFormat.lossless ? 'lossless' : (selectedQuality?.value ?? selectedFormat.defaultQuality);
@@ -139,6 +141,11 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
     setDownloading(true);
     try {
       await queueDownload(request);
+      try {
+        flyToQueue(sourceRect);
+      } catch {
+        // A animação nunca deve impedir a criação do download.
+      }
       notify(
         'Download adicionado',
         `${selectedFormat.label}${selectedFormat.lossless ? '' : ` · ${selectedQuality?.label ?? chosenQuality}`} entrou na fila.`,
