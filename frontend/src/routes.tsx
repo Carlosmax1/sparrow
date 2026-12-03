@@ -3,6 +3,7 @@ import { createHashRouter, Navigate } from 'react-router';
 import { RootLayout } from './app/layout/root';
 import { HomePage } from './app/pages/home';
 import { HistoryPage } from './app/pages/history';
+import { QueuePage } from './app/pages/queue';
 import { SettingsPage } from './app/pages/settings';
 
 export const routes = createHashRouter([
@@ -13,6 +14,10 @@ export const routes = createHashRouter([
       {
         index: true,
         element: <HomePage />,
+      },
+      {
+        path: 'queue',
+        element: <QueuePage />,
       },
       {
         path: 'history',

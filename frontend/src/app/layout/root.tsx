@@ -3,6 +3,7 @@ import {
   CircleHelpIcon,
   DownloadIcon,
   HistoryIcon,
+  ListVideoIcon,
   MoreHorizontalIcon,
   SettingsIcon,
   SparklesIcon,
@@ -19,12 +20,13 @@ import logoOnLight from '@/assets/sparrow-mark.png';
 
 const navItems = [
   { to: '/', label: 'Baixar vídeo', icon: DownloadIcon, end: true },
+  { to: '/queue', label: 'Fila de downloads', icon: ListVideoIcon, end: false },
   { to: '/history', label: 'Histórico', icon: HistoryIcon, end: false },
   { to: '/settings', label: 'Preferências', icon: SettingsIcon, end: false },
 ] as const;
 
 export function RootLayout() {
-  const { ready, backendOnline } = useApp();
+  const { ready, backendOnline, queueCount } = useApp();
   const location = useLocation();
 
   const activeItem = navItems.find((item) =>
@@ -49,6 +51,7 @@ export function RootLayout() {
               <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.16em] text-white/30">Menu</p>
               {navItems.map((item) => {
                 const active = activeItem?.to === item.to;
+                const showQueueBadge = item.to === '/queue' && queueCount > 0;
                 return (
                   <NavLink
                     key={item.to}
@@ -62,7 +65,17 @@ export function RootLayout() {
                   >
                     <item.icon className={cn('size-[18px]', active && 'text-[#ff5a45]')} />
                     {item.label}
-                    {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#ff5a45]" />}
+                    <span className="ml-auto flex items-center gap-2">
+                      {showQueueBadge && (
+                        <span
+                          className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#ff5a45] px-1.5 text-[9px] font-semibold leading-none text-white"
+                          aria-label={`${queueCount} itens na fila`}
+                        >
+                          {queueCount > 99 ? '99+' : queueCount}
+                        </span>
+                      )}
+                      {active && !showQueueBadge && <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a45]" />}
+                    </span>
                   </NavLink>
                 );
               })}
@@ -112,19 +125,25 @@ export function RootLayout() {
                 <div className="flex items-center gap-1 md:hidden">
                   {navItems.map((item) => {
                     const active = activeItem?.to === item.to;
+                    const showQueueBadge = item.to === '/queue' && queueCount > 0;
                     return (
                       <NavLink
                         key={item.to}
                         to={item.to}
                         end={item.end}
-                        aria-label={item.label}
+                        aria-label={showQueueBadge ? `${item.label} (${queueCount})` : item.label}
                         className={cn(
                           buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-                          'text-[#777b87]',
+                          'relative text-[#777b87]',
                           active && 'bg-[#f0f1f4] text-[#20232b]',
                         )}
                       >
                         <item.icon />
+                        {showQueueBadge && (
+                          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5a45] px-1 text-[8px] font-semibold leading-none text-white">
+                            {queueCount > 99 ? '99+' : queueCount}
+                          </span>
+                        )}
                       </NavLink>
                     );
                   })}

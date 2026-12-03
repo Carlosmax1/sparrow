@@ -9,7 +9,6 @@ import {
   SearchIcon,
 } from 'lucide-react';
 
-import { DownloadQueue } from '@/app/components/download-queue';
 import { useApp } from '@/app/providers/app-provider';
 import { useDownload } from '@/app/providers/download-provider';
 import { Button } from '@/components/ui/button';
@@ -318,8 +317,6 @@ export function HomePage() {
           </section>
         </div>
       )}
-
-      <DownloadQueue />
 
       <p className="mt-9 text-center text-[9px] leading-relaxed text-[#a6a9b1]">
         Baixe apenas conteúdos que você tem permissão para usar. Ao continuar, você concorda com os termos de uso.

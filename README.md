@@ -193,13 +193,14 @@ sparrow/
 ├── frontend/
 │   ├── src/
 │   │   ├── app.tsx
-│   │   ├── routes.tsx         # rotas: /, /history e /settings
+│   │   ├── routes.tsx         # rotas: /, /queue, /history e /settings
 │   │   ├── app/
 │   │   │   ├── layout/root.tsx
 │   │   │   ├── providers/     # estado compartilhado e ações
 │   │   │   ├── components/    # fila, histórico e ações de download
 │   │   │   └── pages/
 │   │   │       ├── home/
+│   │   │       ├── queue/
 │   │   │       ├── history/
 │   │   │       └── settings/
 │   │   ├── components/ui/
@@ -232,9 +233,12 @@ sparrow/
 A interface usa os componentes existentes em `frontend/src/components/ui`,
 evitando a criação de componentes visuais paralelos.
 
-As abas usam rotas com hash (`#/`, `#/history` e `#/settings`). Isso mantém a
-navegação e o recarregamento funcionando no WebView do Wails sem exigir fallback
-de SPA no asset server.
+As abas usam rotas com hash (`#/`, `#/queue`, `#/history` e `#/settings`). Isso
+mantém a navegação e o recarregamento funcionando no WebView do Wails sem exigir
+fallback de SPA no asset server.
+
+O item **Fila de downloads** exibe um contador com os itens não concluídos.
+Quando a fila está vazia, o contador não é exibido.
 
 ## Requisitos
 

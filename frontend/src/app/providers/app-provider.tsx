@@ -45,6 +45,8 @@ type AppContextValue = {
   paths: Paths;
   formats: FormatOption[];
   downloads: Download[];
+  queueItems: Download[];
+  queueCount: number;
   folderPicking: boolean;
   refreshDownloads: () => Promise<void>;
   queueDownload: (request: DownloadRequest) => Promise<Download>;
@@ -80,6 +82,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => downloads.filter((item) => item.status === 'completed').length,
     [downloads],
   );
+  const queueItems = useMemo(
+    () => downloads.filter((item) => item.status !== 'completed'),
+    [downloads],
+  );
+  const queueCount = queueItems.length;
 
   const refreshDownloads = async () => {
     try {
@@ -303,6 +310,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     paths,
     formats,
     downloads,
+    queueItems,
+    queueCount,
     folderPicking,
     refreshDownloads,
     queueDownload,
