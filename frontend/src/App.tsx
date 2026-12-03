@@ -34,6 +34,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Toaster, toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
+import logoOnDark from './assets/sparrow-mark-white.png';
+import logoOnLight from './assets/sparrow-mark.png';
+
 import { DownloadUpdated } from '../bindings/events';
 import { AppService } from '../bindings/sparrow/internal/service';
 import type { DownloadRequest, FormatOption, MediaInfo, Paths, Settings } from '../bindings/sparrow/internal/service';
@@ -598,9 +601,11 @@ export function App() {
         <section className="app-shell mx-auto flex min-h-[calc(100dvh-24px)] max-w-[1440px] overflow-hidden rounded-[22px] border border-white/70 bg-[#f8f9fb] shadow-[0_24px_70px_rgba(32,39,55,0.16)] sm:min-h-[calc(100dvh-40px)] lg:min-h-[calc(100dvh-56px)]">
           <aside className="hidden w-[238px] shrink-0 flex-col bg-[#15171e] px-4 py-5 text-white md:flex">
             <div className="flex h-11 items-center gap-3 px-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ff4b38] text-white shadow-[0_7px_20px_rgba(255,75,56,.28)]">
-                <DownloadIcon className="size-[19px]" />
-              </div>
+              <img
+                src={logoOnDark}
+                alt=""
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               <div>
                 <div className="text-[15px] font-semibold tracking-tight">Sparrow</div>
                 <div className="text-[10px] uppercase tracking-[.15em] text-white/35">Video studio</div>
@@ -654,10 +659,12 @@ export function App() {
 
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="flex min-h-[72px] shrink-0 items-center justify-between border-b border-[#e7e8ec] px-5 sm:px-8 lg:px-10">
-              <div className="flex items-center gap-3 md:hidden">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#ff4b38] text-white">
-                  <DownloadIcon className="size-[17px]" />
-                </div>
+              <div className="flex items-center gap-2.5 md:hidden">
+                <img
+                  src={logoOnLight}
+                  alt=""
+                  className="h-9 w-9 shrink-0 object-contain"
+                />
                 <span className="text-sm font-semibold">Sparrow</span>
               </div>
               <p className="hidden text-xs text-[#8a8e9b] md:block">
