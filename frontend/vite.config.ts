@@ -12,9 +12,10 @@ export default defineConfig({
     strictPort: true,
   },
   resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
+    alias: [
+      { find: '@bindings', replacement: path.resolve(__dirname, './bindings') },
+      { find: '@', replacement: path.resolve(__dirname, './src') },
+    ],
   },
   plugins: [react(), wails('./bindings'), tailwindcss()],
 });

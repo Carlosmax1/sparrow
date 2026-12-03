@@ -162,6 +162,7 @@ pós-processamento é executado novamente.
 | [Wails 3](https://v3.wails.io/)                                    | Framework desktop, serviços Go e notificações |
 | [Go 1.26+](https://go.dev/)                                        | Backend, fila, banco e execução de processos  |
 | [React 18](https://react.dev/)                                     | Interface                                     |
+| [React Router 7](https://reactrouter.com/)                          | Rotas das abas e navegação                    |
 | [TypeScript 5](https://www.typescriptlang.org/)                    | Tipagem do frontend                           |
 | [Vite 8](https://vite.dev/)                                        | Build e dev server do frontend                |
 | [Tailwind CSS 4](https://tailwindcss.com/)                         | Estilos                                       |
@@ -191,7 +192,16 @@ sparrow/
 │       └── process_*.go       # encerramento de processos por plataforma
 ├── frontend/
 │   ├── src/
-│   │   ├── App.tsx
+│   │   ├── app.tsx
+│   │   ├── routes.tsx         # rotas: /, /history e /settings
+│   │   ├── app/
+│   │   │   ├── layout/root.tsx
+│   │   │   ├── providers/     # estado compartilhado e ações
+│   │   │   ├── components/    # fila, histórico e ações de download
+│   │   │   └── pages/
+│   │   │       ├── home/
+│   │   │       ├── history/
+│   │   │       └── settings/
 │   │   ├── components/ui/
 │   │   ├── lib/
 │   │   └── index.css
@@ -221,6 +231,10 @@ sparrow/
 
 A interface usa os componentes existentes em `frontend/src/components/ui`,
 evitando a criação de componentes visuais paralelos.
+
+As abas usam rotas com hash (`#/`, `#/history` e `#/settings`). Isso mantém a
+navegação e o recarregamento funcionando no WebView do Wails sem exigir fallback
+de SPA no asset server.
 
 ## Requisitos
 

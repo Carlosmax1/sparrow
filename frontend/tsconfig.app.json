@@ -16,9 +16,9 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@bindings/*": ["./bindings/*"]
     },
-    "ignoreDeprecations": "6.0",
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
