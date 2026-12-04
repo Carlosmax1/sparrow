@@ -5,9 +5,7 @@ import {
   DownloadIcon,
   HistoryIcon,
   ListVideoIcon,
-  MoreHorizontalIcon,
   SettingsIcon,
-  SparklesIcon,
 } from 'lucide-react';
 
 import { useApp } from '@/app/providers/app-provider';
@@ -27,7 +25,7 @@ const navItems = [
 ] as const;
 
 export function RootLayout() {
-  const { ready, backendOnline, queueCount } = useApp();
+  const { queueCount } = useApp();
   const location = useLocation();
   const reduceMotion = useReducedMotion();
 
@@ -90,13 +88,6 @@ export function RootLayout() {
             </nav>
 
             <div className="mt-auto">
-              <div className="mb-4 rounded-2xl border border-white/[.07] bg-white/[.04] p-4">
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-[#ff5a45]/15 text-[#ff715f]">
-                  <SparklesIcon className="size-[17px]" />
-                </div>
-                <p className="text-xs font-medium text-white/85">Downloads ilimitados</p>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-white/35">Baixe vídeos e converta o áudio com alta qualidade.</p>
-              </div>
               <Button
                 variant="ghost"
                 onClick={() => notify('Ajuda e suporte', 'Central de ajuda em breve.', 'info')}
@@ -119,61 +110,39 @@ export function RootLayout() {
                 <span className="font-medium text-[#4f5360]">{sectionLabel}</span>
               </p>
 
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div
-                  className={cn(
-                    'hidden items-center gap-2 rounded-full border border-[#e6e7eb] bg-white px-3 py-2 text-[11px] text-[#707481] shadow-sm sm:flex',
-                    ready && !backendOnline && 'text-[#a06a1d]',
-                  )}
-                >
-                  <span className={cn('h-1.5 w-1.5 rounded-full bg-[#35b979]', !ready && 'bg-[#a0a3ab]', ready && !backendOnline && 'bg-[#e5a249]')} />
-                  {!ready ? 'Conectando...' : backendOnline ? 'Sistema online' : 'Backend offline'}
-                </div>
-
-                <div className="flex items-center gap-1 md:hidden">
-                  {navItems.map((item) => {
-                    const active = activeItem?.to === item.to;
-                    const showQueueBadge = item.to === '/queue' && queueCount > 0;
-                    return (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        end={item.end}
-                        aria-label={showQueueBadge ? `${item.label} (${queueCount})` : item.label}
-                        className={cn(
-                          buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
-                          'relative text-[#777b87]',
-                          active && 'bg-[#f0f1f4] text-[#20232b]',
-                        )}
-                      >
-                        <span data-queue-target={item.to === '/queue' ? '' : undefined} className="inline-flex">
-                          <item.icon />
-                        </span>
-                        {showQueueBadge && (
-                          <motion.span
-                            key={queueCount}
-                            initial={false}
-                            animate={reduceMotion ? undefined : { scale: [1, 1.25, 1] }}
-                            transition={reduceMotion ? undefined : { delay: 0.5, duration: 0.3, times: [0, 0.5, 1] }}
-                            className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5a45] px-1 text-[8px] font-semibold leading-none text-white"
-                          >
-                            {queueCount > 99 ? '99+' : queueCount}
-                          </motion.span>
-                        )}
-                      </NavLink>
-                    );
-                  })}
-                </div>
-
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Mais opções"
-                  onClick={() => notify('Mais opções', 'Em breve.', 'info')}
-                  className="rounded-full border-[#e6e7eb] bg-white text-[#777b87] shadow-sm hover:border-[#cacdd4] hover:text-[#20232b]"
-                >
-                  <MoreHorizontalIcon />
-                </Button>
+              <div className="flex items-center gap-1 md:hidden">
+                {navItems.map((item) => {
+                  const active = activeItem?.to === item.to;
+                  const showQueueBadge = item.to === '/queue' && queueCount > 0;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      aria-label={showQueueBadge ? `${item.label} (${queueCount})` : item.label}
+                      className={cn(
+                        buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+                        'relative text-[#777b87]',
+                        active && 'bg-[#f0f1f4] text-[#20232b]',
+                      )}
+                    >
+                      <span data-queue-target={item.to === '/queue' ? '' : undefined} className="inline-flex">
+                        <item.icon />
+                      </span>
+                      {showQueueBadge && (
+                        <motion.span
+                          key={queueCount}
+                          initial={false}
+                          animate={reduceMotion ? undefined : { scale: [1, 1.25, 1] }}
+                          transition={reduceMotion ? undefined : { delay: 0.5, duration: 0.3, times: [0, 0.5, 1] }}
+                          className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5a45] px-1 text-[8px] font-semibold leading-none text-white"
+                        >
+                          {queueCount > 99 ? '99+' : queueCount}
+                        </motion.span>
+                      )}
+                    </NavLink>
+                  );
+                })}
               </div>
             </header>
 
