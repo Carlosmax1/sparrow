@@ -6,7 +6,7 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 > Repositório: [github.com/Carlosmax1/sparrow](https://github.com/Carlosmax1/sparrow)
 
 [![GitHub](https://img.shields.io/badge/GitHub-Carlosmax1%2Fsparrow-181717?logo=github)](https://github.com/Carlosmax1/sparrow)
-![Version](https://img.shields.io/badge/version-0.0.1-blue)
+![Version](https://img.shields.io/badge/version-0.0.2-blue)
 ![Pipeline](https://img.shields.io/badge/pipeline-webhook-2ea44f)
 [![Release](https://img.shields.io/github/v/release/Carlosmax1/sparrow?display_name=tag&sort=semver)](https://github.com/Carlosmax1/sparrow/releases)
 ![Wails](https://img.shields.io/badge/Wails-v3.0.0-DF0000)
@@ -17,7 +17,7 @@ Aplicativo desktop para baixar e converter vídeos e áudios usando **yt-dlp** e
 ![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Versão atual:** `0.0.1`.
+> **Versão atual:** `0.0.2`.
 >
 > A primeira release (`0.0.1`) é publicada manualmente. A partir da próxima
 > versão, o build e a publicação são feitos pela pipeline externa acionada por
