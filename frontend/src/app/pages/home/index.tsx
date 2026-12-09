@@ -11,6 +11,7 @@ import {
   SearchIcon,
 } from 'lucide-react';
 
+import { PlaylistPreview } from '@/app/components/playlist-preview';
 import { useApp } from '@/app/providers/app-provider';
 import { useDownload } from '@/app/providers/download-provider';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,8 @@ export function HomePage() {
     url,
     setUrl,
     media,
+    playlist,
+    selectedPlaylistCount,
     analysisError,
     format,
     quality,
@@ -54,8 +57,8 @@ export function HomePage() {
     <>
       <div className="mb-8">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[.13em] text-[#ff523e]">Novo download</p>
-        <h1 className="text-[30px] font-semibold tracking-[-.035em] text-[#171a22] sm:text-[36px]">Baixe seu vídeo</h1>
-        <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-[#7f8390]">Cole a URL do vídeo, escolha o formato ideal e faça o download em poucos cliques.</p>
+        <h1 className="text-[30px] font-semibold tracking-[-.035em] text-[#171a22] sm:text-[36px]">Baixe seu vídeo ou playlist</h1>
+        <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-[#7f8390]">Cole a URL do vídeo ou da playlist, escolha o formato e envie os itens para a fila.</p>
       </div>
 
       <Card className="gap-0 rounded-[18px] border-[#e4e6eb] bg-white px-2 py-2 ring-0 shadow-[0_8px_32px_rgba(31,38,53,.06)]">
@@ -66,8 +69,8 @@ export function HomePage() {
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && void analyze()}
-              aria-label="URL do vídeo"
-              placeholder="Cole aqui a URL do vídeo do YouTube"
+              aria-label="URL do vídeo ou playlist"
+              placeholder="Cole aqui a URL do vídeo ou playlist do YouTube"
               className="h-12 min-w-0 flex-1 border-0 bg-transparent px-0 text-[13px] text-[#414550] shadow-none outline-none placeholder:text-[#b2b5bd] focus-visible:ring-0"
             />
             <Button
@@ -86,7 +89,7 @@ export function HomePage() {
             className="h-12 rounded-xl px-6 text-xs font-semibold shadow-[0_8px_20px_rgba(255,79,59,.23)]"
           >
             {isAnalyzing ? <LoaderCircleIcon className="size-4 animate-spin" /> : <SearchIcon className="size-4" />}
-            {isAnalyzing ? 'Analisando...' : 'Analisar vídeo'}
+            {isAnalyzing ? 'Analisando...' : 'Analisar link'}
           </Button>
         </CardContent>
       </Card>
@@ -186,7 +189,9 @@ export function HomePage() {
         </Card>
       )}
 
-      {ready && media && !isAnalyzing && (
+      {ready && playlist && !isAnalyzing && <PlaylistPreview />}
+
+      {ready && (media || playlist) && !isAnalyzing && (
         <div className="mt-7 grid gap-7 lg:grid-cols-[1fr_1.15fr]">
           <section>
             <div className="mb-3 flex items-center justify-between">
@@ -302,7 +307,7 @@ export function HomePage() {
             >
               <Button
                 onClick={() => void download(downloadButtonRef.current?.getBoundingClientRect() ?? null)}
-                disabled={downloading || !backendOnline || !selectedFormat}
+                disabled={downloading || !backendOnline || !selectedFormat || (playlist !== null && selectedPlaylistCount === 0)}
                 className="h-[52px] w-full rounded-[10px] bg-[#191c24] text-xs font-semibold text-white shadow-[0_10px_20px_rgba(21,23,30,.15)] transition hover:bg-[#2a2d37] disabled:bg-[#30333c]"
               >
                 {downloading ? (

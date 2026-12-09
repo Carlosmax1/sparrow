@@ -117,6 +117,29 @@ func friendlyAnalyzeError(stderr string, err error) string {
 	return truncateText("Não foi possível analisar o vídeo: "+detail, 420)
 }
 
+func friendlyPlaylistError(stderr string, err error) string {
+	detail := summarizeError(stderr, err)
+	lower := strings.ToLower(detail)
+
+	switch {
+	case strings.Contains(lower, "private") || strings.Contains(lower, "members-only"):
+		return "Esta playlist é privada ou não está disponível."
+	case strings.Contains(lower, "does not exist") || strings.Contains(lower, "not found"):
+		return "Playlist não encontrada."
+	case strings.Contains(lower, "sign in to confirm") || strings.Contains(lower, "not a bot"):
+		return "O YouTube pediu verificação de acesso. Tente novamente mais tarde."
+	case strings.Contains(lower, "unsupported url"):
+		return "URL de playlist não suportada pelo yt-dlp."
+	case strings.Contains(lower, "timed out") || strings.Contains(lower, "timeout"):
+		return "Tempo esgotado ao analisar a playlist."
+	}
+
+	if detail == "" {
+		return "Não foi possível analisar a playlist."
+	}
+	return truncateText("Não foi possível analisar a playlist: "+detail, 420)
+}
+
 func summarizeError(stderr string, err error) string {
 	lines := make([]string, 0, 8)
 	for _, line := range strings.Split(stderr, "\n") {

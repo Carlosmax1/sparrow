@@ -42,6 +42,23 @@ export interface Paths {
     "ffprobePath": string;
 }
 
+export interface PlaylistEntry {
+    "id": string;
+    "url": string;
+    "title": string;
+    "channel": string;
+    "thumbnail": string;
+    "durationSeconds": number;
+}
+
+export interface PlaylistInfo {
+    "url": string;
+    "title": string;
+    "channel": string;
+    "thumbnail": string;
+    "entries": PlaylistEntry[] | null;
+}
+
 export interface QualityOption {
     "value": string;
     "label": string;

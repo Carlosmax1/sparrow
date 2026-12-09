@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { AppService } from '@bindings/sparrow/internal/service';
-import type { DownloadRequest, FormatOption, MediaInfo, QualityOption } from '@bindings/sparrow/internal/service';
+import type { DownloadRequest, FormatOption, MediaInfo, PlaylistInfo, QualityOption } from '@bindings/sparrow/internal/service';
 
 import { useApp } from '@/app/providers/app-provider';
 import { useQueueFlight } from '@/app/providers/queue-flight-provider';
@@ -12,6 +12,12 @@ type DownloadContextValue = {
   url: string;
   setUrl: (value: string) => void;
   media: MediaInfo | null;
+  playlist: PlaylistInfo | null;
+  selectedPlaylistURLs: string[];
+  selectedPlaylistCount: number;
+  togglePlaylistEntry: (url: string) => void;
+  selectAllPlaylist: () => void;
+  clearPlaylistSelection: () => void;
   analysisError: string;
   format: string;
   quality: string;
@@ -34,12 +40,27 @@ type DownloadContextValue = {
 
 const DownloadContext = createContext<DownloadContextValue | null>(null);
 
+function isPlaylistURL(raw: string) {
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'].includes(host)) {
+      return false;
+    }
+    return parsed.pathname === '/playlist' || parsed.searchParams.has('list');
+  } catch {
+    return false;
+  }
+}
+
 export function DownloadProvider({ children }: { children: ReactNode }) {
   const { formats, backendOnline, queueDownload } = useApp();
   const { flyToQueue } = useQueueFlight();
 
   const [url, setUrlState] = useState('');
   const [media, setMedia] = useState<MediaInfo | null>(null);
+  const [playlist, setPlaylist] = useState<PlaylistInfo | null>(null);
+  const [selectedPlaylistURLs, setSelectedPlaylistURLs] = useState<string[]>([]);
   const [analysisError, setAnalysisError] = useState('');
   const [format, setFormat] = useState('mp4');
   const [quality, setQuality] = useState('1080p');
@@ -74,7 +95,25 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
   const setUrl = (value: string) => {
     setUrlState(value);
     setMedia(null);
+    setPlaylist(null);
+    setSelectedPlaylistURLs([]);
     setAnalysisError('');
+  };
+
+  const togglePlaylistEntry = (entryURL: string) => {
+    setSelectedPlaylistURLs((current) =>
+      current.includes(entryURL)
+        ? current.filter((item) => item !== entryURL)
+        : [...current, entryURL],
+    );
+  };
+
+  const selectAllPlaylist = () => {
+    setSelectedPlaylistURLs(playlist?.entries.map((entry) => entry.url) ?? []);
+  };
+
+  const clearPlaylistSelection = () => {
+    setSelectedPlaylistURLs([]);
   };
 
   const selectFormat = (id: string) => {
@@ -90,15 +129,27 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
 
     setIsAnalyzing(true);
     setMedia(null);
+    setPlaylist(null);
+    setSelectedPlaylistURLs([]);
     setAnalysisError('');
 
     try {
-      const info = await AppService.AnalyzeURL(value);
-      setMedia(info);
+      if (isPlaylistURL(value)) {
+        const info = await AppService.AnalyzePlaylist(value);
+        const entries = info.entries ?? [];
+        if (entries.length === 0) {
+          throw new Error('Nenhum vídeo disponível encontrado na playlist.');
+        }
+        setPlaylist(info);
+        setSelectedPlaylistURLs(entries.map((entry) => entry.url));
+      } else {
+        const info = await AppService.AnalyzeURL(value);
+        setMedia(info);
+      }
     } catch (error) {
       const message = errorMessage(error);
       setAnalysisError(message);
-      notify('Não foi possível analisar o vídeo', message, 'error');
+      notify('Não foi possível analisar o link', message, 'error');
     } finally {
       setIsAnalyzing(false);
     }
@@ -116,18 +167,76 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
   };
 
   const selectedQualityLabel = selectedFormat?.lossless ? '' : (selectedQuality?.label ?? quality);
-  const downloadLabel = selectedFormat
-    ? selectedFormat.kind === 'audio'
-      ? selectedFormat.lossless
-        ? `Baixar ${selectedFormat.label}`
+  const selectedPlaylistCount = selectedPlaylistURLs.length;
+  const playlistDownloadLabel =
+    selectedPlaylistCount === 0
+      ? 'Selecione ao menos um vídeo'
+      : selectedPlaylistCount === (playlist?.entries.length ?? 0)
+        ? `Baixar playlist (${selectedPlaylistCount})`
+        : `Baixar ${selectedPlaylistCount} ${selectedPlaylistCount === 1 ? 'selecionado' : 'selecionados'}`;
+  const downloadLabel = playlist
+    ? playlistDownloadLabel
+    : selectedFormat
+      ? selectedFormat.kind === 'audio'
+        ? selectedFormat.lossless
+          ? `Baixar ${selectedFormat.label}`
+          : `Baixar ${selectedFormat.label} em ${selectedQualityLabel}`
         : `Baixar ${selectedFormat.label} em ${selectedQualityLabel}`
-      : `Baixar ${selectedFormat.label} em ${selectedQualityLabel}`
-    : 'Baixar';
+      : 'Baixar';
 
   const download = async (sourceRect?: DOMRect | null) => {
-    if (!media || !selectedFormat || !backendOnline) return;
+    if (!selectedFormat || !backendOnline) return;
 
     const chosenQuality = selectedFormat.lossless ? 'lossless' : (selectedQuality?.value ?? selectedFormat.defaultQuality);
+
+    if (playlist) {
+      const selectedEntries = playlist.entries.filter((entry) => selectedPlaylistURLs.includes(entry.url));
+      if (selectedEntries.length === 0) return;
+
+      setDownloading(true);
+      let added = 0;
+      let failed = 0;
+      try {
+        for (const entry of selectedEntries) {
+          try {
+            await queueDownload({
+              url: entry.url,
+              title: entry.title,
+              channel: entry.channel,
+              thumbnail: entry.thumbnail,
+              durationSeconds: entry.durationSeconds,
+              format: selectedFormat.id,
+              quality: chosenQuality,
+            });
+            added++;
+          } catch {
+            failed++;
+          }
+        }
+
+        if (added > 0) {
+          try {
+            flyToQueue(sourceRect);
+          } catch {
+            // A animação nunca deve impedir a criação dos downloads.
+          }
+          notify(
+            'Playlist adicionada',
+            `${added} ${added === 1 ? 'vídeo entrou' : 'vídeos entraram'} na fila.`,
+            'success',
+          );
+        }
+        if (failed > 0) {
+          notify('Alguns vídeos não foram adicionados', `${failed} item(ns) falharam.`, 'error');
+        }
+      } finally {
+        setDownloading(false);
+      }
+      return;
+    }
+
+    if (!media) return;
+
     const request: DownloadRequest = {
       url: media.url,
       title: media.title,
@@ -162,6 +271,12 @@ export function DownloadProvider({ children }: { children: ReactNode }) {
     url,
     setUrl,
     media,
+    playlist,
+    selectedPlaylistURLs,
+    selectedPlaylistCount,
+    togglePlaylistEntry,
+    selectAllPlaylist,
+    clearPlaylistSelection,
     analysisError,
     format,
     quality,

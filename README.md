@@ -69,7 +69,8 @@ na pasta escolhida pelo usuário e os downloads são feitos pelo `yt-dlp`.
 
 ## Funcionalidades
 
-- Análise real de URLs com `yt-dlp`.
+- Análise real de vídeos e playlists do YouTube com `yt-dlp`.
+- Seleção dos vídeos de uma playlist antes de enviar para a fila.
 - Download de vídeo com merge e conversão via `ffmpeg`.
 - Extração de áudio com conversão para MP3, M4A, FLAC, WAV, OPUS ou OGG.
 - Fila com concorrência configurável de 1 a 3 downloads.
@@ -198,7 +199,7 @@ sparrow/
 │   │   ├── app/
 │   │   │   ├── layout/root.tsx
 │   │   │   ├── providers/     # estado compartilhado e ações
-│   │   │   ├── components/    # fila, histórico e ações de download
+│   │   │   ├── components/    # fila, playlist, histórico e ações
 │   │   │   └── pages/
 │   │   │       ├── home/
 │   │   │       ├── queue/
@@ -990,7 +991,9 @@ Feche o app, faça backup e remova `sparrow.db` do caminho indicado na seção
 
 ## Limitações
 
-- Playlists não são suportadas; apenas uma URL de vídeo por vez.
+- Playlists são expandidas em downloads individuais na fila; não há um job
+  único para a playlist inteira.
+- A detecção automática de playlist cobre links do YouTube; outros sites entram como vídeo único.
 - Não há interface para cookies, login ou contas.
 - Legendas e faixas múltiplas de áudio não são configuráveis.
 - Não há atualização automática do aplicativo nem das ferramentas externas.

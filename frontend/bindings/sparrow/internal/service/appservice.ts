@@ -13,6 +13,10 @@ import * as database$0 from "../database/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function AnalyzePlaylist(rawURL: string): $CancellablePromise<$models.PlaylistInfo> {
+    return $Call.ByID(1100261391, rawURL);
+}
+
 export function AnalyzeURL(rawURL: string): $CancellablePromise<$models.MediaInfo> {
     return $Call.ByID(873960226, rawURL);
 }

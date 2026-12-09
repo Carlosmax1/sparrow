@@ -128,6 +128,10 @@ func (s *AppService) AnalyzeURL(rawURL string) (MediaInfo, error) {
 	return analyzeURL(s.paths, rawURL)
 }
 
+func (s *AppService) AnalyzePlaylist(rawURL string) (PlaylistInfo, error) {
+	return analyzePlaylist(s.paths, rawURL)
+}
+
 func (s *AppService) GetFormats() []FormatOption {
 	return FormatOptions()
 }

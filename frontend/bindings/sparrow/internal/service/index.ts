@@ -11,6 +11,8 @@ export type {
     FormatOption,
     MediaInfo,
     Paths,
+    PlaylistEntry,
+    PlaylistInfo,
     QualityOption,
     Settings
 } from "./models.js";
